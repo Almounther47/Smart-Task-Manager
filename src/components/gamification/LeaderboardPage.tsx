@@ -1,9 +1,10 @@
 /** Leaderboard: league standings with animated rank rows. */
 import { motion } from 'framer-motion';
-import { Trophy, Crown, Medal, Award, Sparkles } from 'lucide-react';
+import { Trophy, Crown, Medal, Award, Sparkles, Snowflake } from 'lucide-react';
 import { PageHeader } from '../shared/PageHeader';
 import { LeagueChip } from '../layout/LeagueChip';
-import { useLeaderboard, useProfile } from '../../hooks/useProfile';
+import { Button } from '../ui/button';
+import { useLeaderboard, useProfile, useBuyStreakFreeze } from '../../hooks/useProfile';
 import { useAuthStore } from '../../hooks/useAuth';
 import { Avatar, AvatarFallback } from '../ui/avatar';
 import { ListSkeleton } from '../shared/EmptyState';
@@ -15,6 +16,7 @@ const RANK_ICONS = [Crown, Medal, Award];
 export function LeaderboardPage() {
   const { data: profiles, isLoading } = useLeaderboard();
   const { data: me } = useProfile();
+  const buyFreeze = useBuyStreakFreeze();
   const user = useAuthStore((s) => s.user);
 
   return (
@@ -37,6 +39,19 @@ export function LeaderboardPage() {
               <p className="mt-1 text-[11px] text-muted-foreground">
                 Leagues: Bronze (0–199 XP) · Silver (200–499 XP) · Gold (500+ XP)
               </p>
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-xs"
+                disabled={buyFreeze.isPending || me.xp_points < 50}
+                onClick={() => buyFreeze.mutate()}
+              >
+                <Snowflake className="h-3.5 w-3.5 text-sky-500" />
+                Buy Freeze (50 XP)
+              </Button>
+              <span className="text-[10px] text-muted-foreground">Power-up Shop</span>
             </div>
           </div>
         )}

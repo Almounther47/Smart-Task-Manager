@@ -1,7 +1,5 @@
 -- ============================================================
 -- STUDYQUEST — FULL SCHEMA (Supabase)
--- Run this entire file in Supabase Dashboard -> SQL Editor -> New query
--- Safe to re-run: every statement is idempotent.
 -- ============================================================
 
 -- ------------------------------------------------------------

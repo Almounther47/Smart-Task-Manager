@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { PageHeader } from '../shared/PageHeader';
 import { ModeToggle } from './ModeToggle';
 import { ProposedPlan } from './ProposedPlan';
-import { generateAiSchedule, type AiDocumentInput } from '../../lib/aiMock';
+import { generateAiSchedule, type AiDocumentInput } from '../../lib/geminiApi';
 import { useTasks } from '../../hooks/useTasks';
 import { useWorkspaces } from '../../hooks/useWorkspaces';
 import type { ChatMessage, ProductivityMode } from '../../types';

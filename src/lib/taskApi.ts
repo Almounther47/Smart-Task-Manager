@@ -1,27 +1,17 @@
-/**
- * Task data layer access.
- *
- * Delegates to the real Supabase API when credentials are configured,
- * otherwise to the in-browser mock. Hooks and UI only ever see this module.
- */
-import * as mock from './mockDb';
-import * as real from './supabaseApi';
-import { isSupabaseConfigured } from './supabase';
-import type { Task } from '../types';
-import type { TaskFilters } from './mockDb';
+import * as supabaseApi from './supabaseApi';
+import { expressApi } from './expressApi';
+import type { Task, TaskFilters } from '../types';
 
 export type { TaskFilters };
 
-const backend = isSupabaseConfigured ? real : mock;
-
 export const taskApi = {
-  list: (userId: string, filters?: TaskFilters) => backend.getTasks(userId, filters),
-  listSubtasks: (parentId: string) => backend.getSubtasks(parentId),
-  create: (input: Partial<Task>) => backend.createTask(input),
-  update: (taskId: string, updates: Partial<Task>) => backend.updateTask(taskId, updates),
-  complete: (taskId: string) => backend.completeTask(taskId),
-  reopen: (taskId: string) => backend.reopenTask(taskId),
-  softDelete: (taskId: string) => backend.deleteTask(taskId),
-  hardDelete: (taskId: string) => backend.deleteTask(taskId, true),
-  restore: (taskId: string) => backend.restoreTask(taskId),
+  list: (_userId: string, filters?: TaskFilters) => expressApi.getTasks(filters),
+  listSubtasks: (parentId: string) => supabaseApi.getSubtasks(parentId),
+  create: (input: Partial<Task>) => supabaseApi.createTask(input),
+  update: (taskId: string, updates: Partial<Task>) => expressApi.updateTask(taskId, updates),
+  complete: (taskId: string) => expressApi.completeTask(taskId),
+  reopen: (taskId: string) => supabaseApi.reopenTask(taskId),
+  softDelete: (taskId: string) => supabaseApi.deleteTask(taskId),
+  hardDelete: (taskId: string) => supabaseApi.deleteTask(taskId, true),
+  restore: (taskId: string) => supabaseApi.restoreTask(taskId),
 };

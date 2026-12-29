@@ -6,6 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { taskApi, type TaskFilters } from '../lib/taskApi';
+import { getActivityLogs } from '../lib/supabaseApi';
 import { useAuthStore } from './useAuth';
 import type { Task } from '../types';
 
@@ -50,8 +51,10 @@ function useInvalidate() {
   return () => {
     if (!userId) return;
     queryClient.invalidateQueries({ queryKey: [TASKS_KEY, userId] });
-    // Profile XP/streak also change on completion
+    // Profile XP/streak and analytics also change on task updates
     queryClient.invalidateQueries({ queryKey: ['profile', userId] });
+    queryClient.invalidateQueries({ queryKey: ['analytics', userId] });
+    queryClient.invalidateQueries({ queryKey: ['activity-logs'] });
   };
 }
 
@@ -116,8 +119,12 @@ export function useToggleTask() {
         if (task.recurrence_rule === 'daily') next.setDate(next.getDate() + 1);
         if (task.recurrence_rule === 'weekly') next.setDate(next.getDate() + 7);
         if (task.recurrence_rule === 'monthly') next.setMonth(next.getMonth() + 1);
+        // Destructure id and completed_at to prevent PK conflict on recurring tasks
+        const { id, completed_at, ...rest } = task;
+        void id;
+        void completed_at;
         await taskApi.create({
-          ...task,
+          ...rest,
           status: 'todo',
           completed_at: null,
           due_date: next.toISOString().slice(0, 10),
@@ -163,6 +170,14 @@ export function useRestoreTask() {
       invalidate();
     },
     onError: () => toast.error('Could not restore the task.'),
+  });
+}
+
+export function useTaskActivityLogs(taskId: string) {
+  return useQuery({
+    queryKey: ['activity-logs', taskId],
+    queryFn: () => getActivityLogs(taskId),
+    enabled: Boolean(taskId),
   });
 }
 

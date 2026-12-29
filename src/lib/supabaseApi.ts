@@ -5,15 +5,16 @@
  */
 import { supabase } from './supabase';
 import type {
+  ActivityLog,
   Attachment,
   Badge,
   DailyQuest,
   Profile,
   Task,
+  TaskFilters,
   Workspace,
   WorkspaceMember,
 } from '../types';
-import type { TaskFilters } from './mockDb';
 
 // ---------------------------------------------------------------------------
 // Profiles
@@ -188,7 +189,7 @@ export async function getWorkspaces(userId: string): Promise<Workspace[]> {
     .eq('user_id', userId);
   if (memberError) throw memberError;
 
-  const ids = (memberIds ?? []).map((m) => m.workspace_id);
+  const ids = (memberIds ?? []).map((m: { workspace_id: string }) => m.workspace_id);
   const { data, error } = await supabase!.from('workspaces').select('*').or(
     ids.length ? `owner_id.eq.${userId},id.in.(${ids.join(',')})` : `owner_id.eq.${userId}`,
   );
@@ -239,7 +240,9 @@ export async function getWorkspaceMembers(workspaceId: string): Promise<Workspac
     .select('*')
     .in('id', userIds);
 
-  const byId = new Map((profiles ?? []).map((p) => [p.id, p as Profile]));
+  const byId = new Map<string, Profile>(
+    ((profiles ?? []) as Profile[]).map((p) => [p.id, p]),
+  );
   return members.map((m) => ({
     ...m,
     profile: byId.get(m.user_id),
@@ -247,34 +250,22 @@ export async function getWorkspaceMembers(workspaceId: string): Promise<Workspac
 }
 
 export async function inviteMember(workspaceId: string, email: string): Promise<WorkspaceMember> {
-  // Look up an existing user by email via profiles (id = auth user id)
-  const { data: profile } = await supabase!
+  const { data: profile, error: lookupError } = await supabase!
     .from('profiles')
     .select('id')
-    .eq('id', (await supabase!.auth.getUser()).data.user?.id ?? '')
-    .single();
-  if (!profile) throw new Error('Sign in first');
+    .eq('email', email.trim().toLowerCase())
+    .maybeSingle();
 
-  // Real invites need the invited user's id; without an edge function we
-  // accept the invite as a pending membership row keyed on the email hash.
-  const id = await getUserIdByEmail(email);
-  if (!id) throw new Error('No user found with that email yet.');
+  if (lookupError) throw lookupError;
+  if (!profile) throw new Error('No user found with that email yet.');
+
   const { data, error } = await supabase!
     .from('workspace_members')
-    .insert({ workspace_id: workspaceId, user_id: id, role: 'member' })
+    .insert({ workspace_id: workspaceId, user_id: profile.id, role: 'member' })
     .select()
     .single();
   if (error) throw error;
   return data as WorkspaceMember;
-}
-
-/** Look up a user's auth UUID by email via a security-definer RPC. */
-async function getUserIdByEmail(email: string): Promise<string | null> {
-  const { data, error } = await supabase!.rpc('get_user_id_by_email', {
-    lookup_email: email.trim(),
-  });
-  if (error) return null;
-  return (data as string | null) ?? null;
 }
 
 export async function removeMember(workspaceId: string, userId: string): Promise<void> {
@@ -318,6 +309,25 @@ export async function getLeaderboard(): Promise<Profile[]> {
     .limit(50);
   if (error) throw error;
   return (data ?? []) as Profile[];
+}
+
+export async function getAllProfiles(): Promise<Profile[]> {
+  const { data, error } = await supabase!
+    .from('profiles')
+    .select('*')
+    .order('xp_points', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Profile[];
+}
+
+export async function getActivityLogs(taskId: string): Promise<ActivityLog[]> {
+  const { data, error } = await supabase!
+    .from('activity_logs')
+    .select('*')
+    .eq('task_id', taskId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as ActivityLog[];
 }
 
 // ---------------------------------------------------------------------------

@@ -8,6 +8,8 @@ import { WorkspacesPage as WorkspacesHub } from '../components/workspaces/Worksp
 import { WorkspaceDetailPage as WorkspaceDetail } from '../components/workspaces/WorkspaceDetailPage';
 import { AiAssistantPage } from '../components/ai/AiAssistantPage';
 import { LeaderboardPage as LeaderboardView } from '../components/gamification/LeaderboardPage';
+import { AnalyticsPage as AnalyticsView } from '../components/analytics/AnalyticsPage';
+import { FacultyPage as FacultyView } from '../components/faculty/FacultyPage';
 
 export { DashboardPage };
 
@@ -43,6 +45,14 @@ export function AssistantPage() {
 
 export function LeaderboardPage() {
   return <LeaderboardView />;
+}
+
+export function AnalyticsPage() {
+  return <AnalyticsView />;
+}
+
+export function FacultyPage() {
+  return <FacultyView />;
 }
 
 export function TrashPage() {

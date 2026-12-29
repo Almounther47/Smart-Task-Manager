@@ -12,6 +12,8 @@ import {
   CalendarPage,
   AssistantPage,
   LeaderboardPage,
+  AnalyticsPage,
+  FacultyPage,
   TrashPage,
   WorkspacesPage,
   WorkspaceDetailPage,
@@ -57,6 +59,8 @@ export default function App() {
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="assistant" element={<AssistantPage />} />
           <Route path="leaderboard" element={<LeaderboardPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="faculty" element={<FacultyPage />} />
           <Route path="trash" element={<TrashPage />} />
           <Route path="workspaces" element={<WorkspacesPage />} />
           <Route path="workspaces/:workspaceId" element={<WorkspaceDetailPage />} />

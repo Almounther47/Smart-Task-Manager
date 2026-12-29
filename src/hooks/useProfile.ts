@@ -5,13 +5,11 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { isSupabaseConfigured } from '../lib/supabase';
-import * as mock from '../lib/mockDb';
-import * as real from '../lib/supabaseApi';
+import * as backend from '../lib/supabaseApi';
+import { expressApi } from '../lib/expressApi';
+import { supabase } from '../lib/supabase';
 import { useAuthStore } from './useAuth';
 import type { Profile, Task } from '../types';
-
-const backend = isSupabaseConfigured ? real : mock;
 
 export function useProfile() {
   const userId = useAuthStore((s) => s.user?.id ?? '');
@@ -34,7 +32,35 @@ export function useDailyQuests(tasks: Task[] | undefined) {
 export function useLeaderboard() {
   return useQuery({
     queryKey: ['leaderboard'],
-    queryFn: () => backend.getLeaderboard(),
+    queryFn: () => expressApi.getLeaderboard(),
+  });
+}
+
+export function useAllProfiles(enabled = true) {
+  return useQuery({
+    queryKey: ['all-profiles'],
+    queryFn: () => backend.getAllProfiles(),
+    enabled,
+  });
+}
+
+export function useBuyStreakFreeze() {
+  const userId = useAuthStore((s) => s.user?.id ?? '');
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase!.rpc('buy_streak_freeze');
+      if (error) throw error;
+      return data as Profile;
+    },
+    onSuccess: () => {
+      toast.success('Purchased 1 Streak Freeze (-50 XP)');
+      queryClient.invalidateQueries({ queryKey: ['profile', userId] });
+      queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Not enough XP');
+    },
   });
 }
 

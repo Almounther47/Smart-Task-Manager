@@ -39,8 +39,10 @@ export interface Task {
 
 export interface Profile {
   id: string;
+  email?: string;
   full_name: string;
   avatar_url: string | null;
+  role?: 'student' | 'faculty';
   productivity_mode: ProductivityMode;
   xp_points: number;
   current_streak: number;
@@ -48,6 +50,30 @@ export interface Profile {
   last_task_completed_at: string | null;
   league: League;
   created_at: string;
+}
+
+export interface TaskFilters {
+  dueDate?: string;
+  includeDeleted?: boolean;
+  workspaceId?: string;
+  parentTaskId?: string;
+  includeSubtasks?: boolean;
+}
+
+export interface ActivityLog {
+  id: string;
+  task_id: string;
+  user_id: string;
+  action: string;
+  created_at: string;
+}
+
+export interface FocusSession {
+  id: string;
+  user_id: string;
+  duration_minutes: number;
+  xp_earned: number;
+  completed_at: string;
 }
 
 export interface Workspace {

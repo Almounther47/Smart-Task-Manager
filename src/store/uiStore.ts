@@ -15,6 +15,9 @@ interface UiState {
   /** Set by the global 'N' shortcut; QuickAdd listens and focuses itself. */
   quickAddFocusSignal: number;
   requestQuickAddFocus: () => void;
+
+  isFocusMode: boolean;
+  toggleFocusMode: () => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -27,4 +30,7 @@ export const useUiStore = create<UiState>((set) => ({
 
   quickAddFocusSignal: 0,
   requestQuickAddFocus: () => set((s) => ({ quickAddFocusSignal: s.quickAddFocusSignal + 1 })),
+
+  isFocusMode: false,
+  toggleFocusMode: () => set((s) => ({ isFocusMode: !s.isFocusMode })),
 }));

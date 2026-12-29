@@ -11,6 +11,7 @@ import {
   Trophy,
   Trash2,
   Users,
+  BarChart3,
 } from 'lucide-react';
 import {
   CommandDialog,
@@ -29,6 +30,7 @@ const navItems = [
   { to: '/tasks', label: 'All Tasks', icon: CheckSquare },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { to: '/workspaces', label: 'Workspaces', icon: Users },
   { to: '/trash', label: 'Trash', icon: Trash2 },

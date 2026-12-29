@@ -3,12 +3,8 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { isSupabaseConfigured } from '../lib/supabase';
-import * as mock from '../lib/mockDb';
-import * as real from '../lib/supabaseApi';
+import * as backend from '../lib/supabaseApi';
 import { useAuthStore } from './useAuth';
-
-const backend = isSupabaseConfigured ? real : mock;
 
 export function useWorkspaces() {
   const userId = useAuthStore((s) => s.user?.id ?? '');

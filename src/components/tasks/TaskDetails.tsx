@@ -1,10 +1,10 @@
 /** Expanded task details: description, subtasks, recurrence. */
 import { useState } from 'react';
-import { Plus, Repeat, Clock } from 'lucide-react';
+import { Plus, Repeat, Clock, History } from 'lucide-react';
 import { Textarea } from '../ui/textarea';
 import { Checkbox } from '../ui/checkbox';
 import { Button } from '../ui/button';
-import { useUpdateTask, useCreateTask, useToggleTask, useSubtasks } from '../../hooks/useTasks';
+import { useUpdateTask, useCreateTask, useToggleTask, useSubtasks, useTaskActivityLogs } from '../../hooks/useTasks';
 import { AttachmentsSection } from './AttachmentsSection';
 import { motion } from 'framer-motion';
 import type { RecurrenceRule, Task } from '../../types';
@@ -23,6 +23,7 @@ export function TaskDetails({ task }: { task: Task }) {
   const createTask = useCreateTask();
   const toggleTask = useToggleTask();
   const { data: subtasks = [] } = useSubtasks(task.id);
+  const { data: logs = [] } = useTaskActivityLogs(task.id);
 
   const saveDescription = () => {
     if ((task.description ?? '') !== description) {
@@ -132,6 +133,22 @@ export function TaskDetails({ task }: { task: Task }) {
         </div>
 
         <AttachmentsSection task={task} />
+
+        {logs.length > 0 && (
+          <div className="space-y-1.5 border-t pt-2.5">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <History className="h-3.5 w-3.5" /> Activity
+            </p>
+            <div className="space-y-1">
+              {logs.slice(0, 5).map((log) => (
+                <div key={log.id} className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{log.action}</span>
+                  <span>{new Date(log.created_at).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </motion.div>
   );

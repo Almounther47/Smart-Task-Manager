@@ -14,6 +14,8 @@ import {
   ChevronsUpDown,
   LogOut,
   Settings,
+  BarChart3,
+  GraduationCap,
 } from 'lucide-react';
 import { ProfileSettingsDialog } from './ProfileSettingsDialog';
 import { cn } from '../../lib/utils';
@@ -36,6 +38,7 @@ const primaryNav = [
   { to: '/tasks', label: 'Tasks', icon: CheckSquare },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
 const secondaryNav = [
@@ -108,6 +111,14 @@ export function Sidebar({ workspaces }: SidebarProps) {
         {secondaryNav.map((item) => (
           <SidebarLink key={item.to} {...item} collapsed={!sidebarOpen} />
         ))}
+        {profile?.role === 'faculty' && (
+          <SidebarLink
+            to="/faculty"
+            label="Faculty"
+            icon={GraduationCap}
+            collapsed={!sidebarOpen}
+          />
+        )}
       </nav>
 
       {/* User footer with MEC badge + league */}

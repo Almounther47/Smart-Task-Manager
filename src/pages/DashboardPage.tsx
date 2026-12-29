@@ -7,6 +7,7 @@ import { EmptyState, ListSkeleton } from '../components/shared/EmptyState';
 import { TaskCard } from '../components/tasks/TaskCard';
 import { GamificationStrip } from '../components/gamification/GamificationStrip';
 import { QuestRow } from '../components/gamification/QuestRow';
+import { FocusTimer } from '../components/gamification/FocusTimer';
 import { QuickStartCard } from '../components/shared/QuickStartCard';
 import { Card } from '../components/ui/card';
 import { useTasks } from '../hooks/useTasks';
@@ -81,6 +82,8 @@ export function DashboardPage() {
           </section>
 
           <div className="space-y-6 lg:col-span-2">
+            <FocusTimer />
+
             <section className="space-y-3">
               <h2 className="flex items-center gap-1.5 text-sm font-semibold">
                 <Sparkles className="h-4 w-4 text-primary" />
